@@ -1,12 +1,20 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
+export type RevealVariant = 'up' | 'left' | 'right' | 'scale' | 'soft';
+
 interface RevealProps {
   children: ReactNode;
   className?: string;
   delayMs?: number;
+  variant?: RevealVariant;
 }
 
-export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
+export function Reveal({
+  children,
+  className = '',
+  delayMs = 0,
+  variant = 'up',
+}: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -29,7 +37,7 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
           }
         }
       },
-      { rootMargin: '0px 0px -48px 0px', threshold: 0.08 }
+      { rootMargin: '0px 0px -28px 0px', threshold: 0.04 }
     );
 
     observer.observe(node);
@@ -40,7 +48,7 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
     <div
       ref={ref}
       style={delayMs > 0 ? { transitionDelay: `${delayMs}ms` } : undefined}
-      className={`reveal-base ${visible ? 'reveal-visible' : ''} ${className}`}
+      className={`reveal-base reveal-${variant} ${visible ? 'reveal-visible' : ''} ${className}`}
     >
       {children}
     </div>

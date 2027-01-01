@@ -1,12 +1,23 @@
-import { useState, useMemo } from 'react';
-import { Check, Copy, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
+  MapPin,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react';
+import {
+  ASSETS,
   CAFE_INFO,
+  MENU_CATEGORIES,
   MENU_ITEMS,
   buildWhatsAppUrl,
   formatPrice,
 } from '../data/cafeData';
-import { WhatsAppIcon } from './Icons';
+import { BotanicalCorner, TwinLeafDivider, WhatsAppIcon } from './Icons';
 
 interface OrderDrawerProps {
   open: boolean;
@@ -18,8 +29,6 @@ interface OrderDrawerProps {
   onBrowseMenu: () => void;
 }
 
-type OrderMode = 'Dine-In' | 'Takeaway' | 'Local Delivery';
-
 export function OrderDrawer({
   open,
   cart,
@@ -29,11 +38,21 @@ export function OrderDrawer({
   onClearCart,
   onBrowseMenu,
 }: OrderDrawerProps) {
-  const [orderMode, setOrderMode] = useState<OrderMode>('Takeaway');
   const [customerName, setCustomerName] = useState('');
-  const [tableOrAddress, setTableOrAddress] = useState('');
-  const [note, setNote] = useState('');
-  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open, onClose]);
 
   const items = useMemo(
     () =>
@@ -44,44 +63,34 @@ export function OrderDrawer({
     [cart]
   );
 
-  const subtotal = useMemo(
+  const totalQty = useMemo(() => items.reduce((sum, item) => sum + item.qty, 0), [items]);
+
+  const total = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.qty, 0),
     [items]
   );
 
-  const deliveryFee = orderMode === 'Local Delivery' && items.length > 0 && subtotal < 600 ? 60 : 0;
-  const total = subtotal + deliveryFee;
+  const getCategoryLabel = (categoryId: string) =>
+    MENU_CATEGORIES.find((c) => c.id === categoryId)?.shortLabel ?? '';
+
+  const handleRemoveItem = (id: string, qty: number) => {
+    for (let i = 0; i < qty; i++) onDecrementItem(id);
+  };
 
   const orderSummaryText = useMemo(() => {
     if (items.length === 0) {
       return `Hi ${CAFE_INFO.name}! I would love to place an order.`;
     }
     const lines = [
-      `Hi ${CAFE_INFO.name}! I'd like to place a ${orderMode} order:`,
+      `Hi ${CAFE_INFO.name}! I'd like to place an order:`,
       '',
       ...items.map((item) => `• ${item.qty}x ${item.name} — ${formatPrice(item.price * item.qty)}`),
       '',
-      `Subtotal: ${formatPrice(subtotal)}`,
+      `Total: ${formatPrice(total)}`,
     ];
-    if (deliveryFee > 0) lines.push(`Delivery: ${formatPrice(deliveryFee)}`);
-    lines.push(`Total: ${formatPrice(total)}`);
     if (customerName.trim()) lines.push(`Name: ${customerName.trim()}`);
-    if (tableOrAddress.trim()) {
-      lines.push(`${orderMode === 'Dine-In' ? 'Table' : 'Address'}: ${tableOrAddress.trim()}`);
-    }
-    if (note.trim()) lines.push(`Note: ${note.trim()}`);
     return lines.join('\n');
-  }, [items, orderMode, subtotal, deliveryFee, total, customerName, tableOrAddress, note]);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(orderSummaryText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
+  }, [items, total, customerName]);
 
   if (!open) return null;
 
@@ -92,203 +101,224 @@ export function OrderDrawer({
       aria-modal="true"
       aria-label="Order Bag & WhatsApp Checkout"
     >
+      {/* Dimmed Backdrop */}
       <div
-        className="absolute inset-0 bg-[#141A14]/55 backdrop-blur-xs animate-fade-in"
+        className="absolute inset-0 bg-[#072B16]/55 backdrop-blur-[3px] animate-fade-in"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <aside className="relative z-10 w-full max-w-[440px] h-full bg-[#FBF6EC] shadow-2xl border-l border-[#0B3D20]/15 flex flex-col animate-drawer-slide">
-        {/* Header */}
-        <div className="px-6 py-5 border-b border-[#0B3D20]/12 flex items-center justify-between gap-4 bg-[#F4E9D6]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#0B3D20] text-[#FBF6EC] flex items-center justify-center">
-              <ShoppingBag className="w-5 h-5" />
+      {/* Elevated Editorial Drawer Panel */}
+      <aside className="relative z-10 w-full max-w-[460px] h-full bg-[#FBF6EC] shadow-[0_0_60px_rgba(7,30,16,0.38)] flex flex-col overflow-hidden animate-drawer-slide">
+        {/* Deep Forest Green Header */}
+        <div className="relative px-5 pt-5 pb-4 sm:px-7 sm:pt-6 sm:pb-5 bg-[#0B3D20] text-[#FBF6EC] overflow-hidden shrink-0">
+          <BotanicalCorner className="pointer-events-none absolute -top-1 -left-1 w-14 h-14 text-[#E8C587]/28" />
+          <img
+            src={ASSETS.emblemCream}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-8 right-10 w-32 h-auto opacity-[0.08] select-none"
+            decoding="async"
+            draggable={false}
+          />
+
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3.5 min-w-0 flex-1">
+              <div className="w-11 h-11 rounded-full bg-[#F4E9D6]/14 border border-[#E8C587]/40 text-[#E8C587] flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+                <ShoppingBag className="w-5 h-5" strokeWidth={1.9} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="font-serif text-[24px] sm:text-[28px] font-semibold leading-tight text-[#FBF6EC]">
+                    Your Order Bag
+                  </h2>
+                  {totalQty > 0 && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#E8C587] text-[#072B16] text-[11px] font-bold tabular-nums shrink-0">
+                      {totalQty} {totalQty === 1 ? 'item' : 'items'}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1.5 text-[12px] sm:text-[13px] leading-snug text-[#E8C587]/95 font-medium">
+                  Direct WhatsApp Order · Pay at Counter or UPI
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-serif text-[25px] font-semibold text-[#0B3D20] leading-none">
-                Your Order
-              </h2>
-              <p className="text-[12.5px] text-[#5B5044] mt-1">
-                Direct WhatsApp ordering · Pay at counter or UPI
-              </p>
-            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close order bag"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F4E9D6]/12 hover:bg-[#F4E9D6] border border-[#F4E9D6]/25 text-[#FBF6EC] hover:text-[#0B3D20] flex items-center justify-center transition-all active:scale-95 shrink-0"
+            >
+              <X className="w-4 h-4 sm:w-[18px] sm:h-[18px]" strokeWidth={2.1} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close order drawer"
-            className="w-9 h-9 rounded-full border border-[#0B3D20]/20 text-[#0B3D20] hover:bg-[#0B3D20]/10 flex items-center justify-center transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-          {/* Fulfillment Mode Toggle */}
-          <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#EFE3CB] rounded-full">
-            {(['Dine-In', 'Takeaway', 'Local Delivery'] as OrderMode[]).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setOrderMode(mode)}
-                className={`py-2 px-2 rounded-full text-[12.5px] font-medium transition-colors whitespace-nowrap ${
-                  orderMode === mode
-                    ? 'bg-[#0B3D20] text-[#FBF6EC] shadow-sm'
-                    : 'text-[#2A332A] hover:text-[#0B3D20]'
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
-
+        <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-7 sm:py-6 space-y-5">
           {items.length === 0 ? (
-            <div className="py-12 text-center">
-              <div className="w-16 h-16 mx-auto rounded-full bg-[#EFE3CB] text-[#0B3D20] flex items-center justify-center">
-                <ShoppingBag className="w-7 h-7" strokeWidth={1.6} />
+            <div className="relative rounded-[26px] bg-[#F4E9D6]/75 border border-[#0B3D20]/12 px-6 py-12 text-center overflow-hidden">
+              <BotanicalCorner className="pointer-events-none absolute top-1.5 left-1.5 w-10 h-10 text-[#0B3D20]/20" />
+              <BotanicalCorner className="pointer-events-none absolute top-1.5 right-1.5 w-10 h-10 scale-x-[-1] text-[#0B3D20]/20" />
+
+              <div className="w-20 h-20 mx-auto rounded-full bg-[#FBF6EC] border border-[#0B3D20]/15 shadow-xs flex items-center justify-center p-3">
+                <img
+                  src={ASSETS.emblemMark}
+                  alt="Roots & Love Café emblem"
+                  className="w-full h-auto select-none"
+                  decoding="async"
+                  draggable={false}
+                />
               </div>
-              <h3 className="mt-4 font-serif text-[26px] font-semibold text-[#0B3D20]">
-                Your bag is empty
+
+              <h3 className="mt-5 font-serif text-[27px] font-semibold text-[#0B3D20] leading-tight">
+                Your bag is waiting
               </h3>
-              <p className="mt-2 text-[14px] leading-[1.65] text-[#554A3E] max-w-[28ch] mx-auto">
-                Explore our coffees, blooming teas, and fresh bakes — or message us directly on
-                WhatsApp.
+              <div className="mt-3 max-w-[160px] mx-auto">
+                <TwinLeafDivider />
+              </div>
+              <p className="mt-3.5 text-[14px] leading-[1.65] text-[#4C4238] max-w-[30ch] mx-auto">
+                Explore crispy fries, loaded nachos, pan pizza, momos, burgers, mocktails &amp;
+                thick cold coffee.
               </p>
+
               <button
                 type="button"
                 onClick={() => {
                   onClose();
                   onBrowseMenu();
                 }}
-                className="mt-6 px-6 py-3 rounded-full bg-[#0B3D20] text-[#FBF6EC] text-[14px] font-medium hover:bg-[#11512C] transition-colors"
+                className="mt-6 inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0B3D20] hover:bg-[#11512C] active:scale-[0.97] text-[#FBF6EC] text-[14px] font-semibold shadow-sm transition-all"
               >
-                Browse Menu
+                <UtensilsCrossed className="w-4 h-4" />
+                <span>Explore Full Menu</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           ) : (
             <>
-              <div className="divide-y divide-[#0B3D20]/10">
+              {/* Receipt-Styled Item Cards */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between px-1">
+                  <p className="text-[11.5px] font-semibold tracking-[0.14em] uppercase text-[#4D6A54]">
+                    Selected Items ({totalQty})
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onClearCart}
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#7A5442] hover:text-[#4A2516] transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Clear all</span>
+                  </button>
+                </div>
+
                 {items.map((item) => (
-                  <div key={item.id} className="py-3.5 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="font-serif text-[19px] font-semibold text-[#1E2A20] truncate">
-                        {item.name}
-                      </h3>
-                      <p className="text-[13px] text-[#5E5347] tabular-nums">
-                        {formatPrice(item.price)} each
-                      </p>
+                  <div
+                    key={item.id}
+                    className="rounded-2xl bg-white border border-[#0B3D20]/10 p-3.5 sm:p-4 shadow-[0_4px_14px_rgba(32,24,14,0.04)] transition-colors hover:border-[#0B3D20]/22"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#4D6A54]">
+                          {item.group ?? getCategoryLabel(item.category)}
+                        </p>
+                        <h3 className="mt-0.5 font-serif text-[18px] sm:text-[19px] font-semibold text-[#0B3D20] leading-snug">
+                          {item.name}
+                        </h3>
+                        <p className="mt-0.5 text-[12.5px] text-[#6A5F52] tabular-nums">
+                          {formatPrice(item.price)} each
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveItem(item.id, item.qty)}
+                        aria-label={`Remove ${item.name} from bag`}
+                        className="w-7 h-7 rounded-full text-[#8A7E70] hover:text-[#7A3528] hover:bg-[#EFE3CB]/60 flex items-center justify-center transition-colors shrink-0"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
+
+                    <div className="mt-3 pt-2.5 border-t border-dashed border-[#0B3D20]/12 flex items-center justify-between gap-3">
                       <div className="inline-flex items-center gap-1.5 bg-[#EFE3CB] rounded-full p-1">
                         <button
                           type="button"
                           onClick={() => onDecrementItem(item.id)}
                           aria-label={`Remove one ${item.name}`}
-                          className="w-7 h-7 rounded-full bg-[#FBF6EC] text-[#0B3D20] hover:bg-[#0B3D20] hover:text-[#FBF6EC] flex items-center justify-center transition-colors"
+                          className="w-7 h-7 rounded-full bg-[#FBF6EC] text-[#0B3D20] hover:bg-[#0B3D20] hover:text-[#FBF6EC] active:scale-90 flex items-center justify-center transition-all shadow-2xs"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="min-w-[20px] text-center text-[13.5px] font-semibold tabular-nums text-[#0B3D20]">
+                        <span className="min-w-[24px] text-center text-[13.5px] font-bold tabular-nums text-[#0B3D20]">
                           {item.qty}
                         </span>
                         <button
                           type="button"
                           onClick={() => onAddItem(item.id)}
-                          aria-label={`Add one ${item.name}`}
-                          className="w-7 h-7 rounded-full bg-[#FBF6EC] text-[#0B3D20] hover:bg-[#0B3D20] hover:text-[#FBF6EC] flex items-center justify-center transition-colors"
+                          aria-label={`Add one more ${item.name}`}
+                          className="w-7 h-7 rounded-full bg-[#FBF6EC] text-[#0B3D20] hover:bg-[#0B3D20] hover:text-[#FBF6EC] active:scale-90 flex items-center justify-center transition-all shadow-2xs"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <span className="min-w-[54px] text-right font-serif text-[18px] font-semibold text-[#0B3D20] tabular-nums">
+
+                      <span className="font-serif text-[20px] font-bold text-[#0B3D20] tabular-nums">
                         {formatPrice(item.price * item.qty)}
                       </span>
                     </div>
                   </div>
                 ))}
-              </div>
 
-              <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={onClearCart}
-                  className="inline-flex items-center gap-1.5 text-[12.5px] text-[#7A5442] hover:text-[#4A2516] transition-colors"
+                  onClick={() => {
+                    onClose();
+                    onBrowseMenu();
+                  }}
+                  className="w-full py-2.5 rounded-2xl border border-dashed border-[#0B3D20]/25 hover:border-[#0B3D20]/50 hover:bg-[#F4E9D6]/60 text-[13px] font-semibold text-[#0B3D20] inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Clear bag</span>
+                  <Plus className="w-4 h-4" />
+                  <span>Add more items from menu</span>
                 </button>
               </div>
 
-              {/* Optional Guest Details */}
-              <div className="space-y-3 pt-4 border-t border-[#0B3D20]/12">
-                <div>
-                  <label htmlFor="order-name" className="block text-[12.5px] font-medium text-[#3F352B] mb-1">
-                    Your Name
-                  </label>
-                  <input
-                    id="order-name"
-                    type="text"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="e.g. Ananya"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0B3D20]/18 text-[14px] text-[#1E2A20] placeholder:text-[#9A8F83] focus:outline-none focus:border-[#0B3D20]"
-                  />
-                </div>
-
-                {orderMode !== 'Takeaway' && (
-                  <div>
-                    <label htmlFor="order-loc" className="block text-[12.5px] font-medium text-[#3F352B] mb-1">
-                      {orderMode === 'Dine-In' ? 'Table Number (optional)' : 'Delivery Address'}
-                    </label>
-                    <input
-                      id="order-loc"
-                      type="text"
-                      value={tableOrAddress}
-                      onChange={(e) => setTableOrAddress(e.target.value)}
-                      placeholder={orderMode === 'Dine-In' ? 'e.g. Window Table 4' : 'Street, apartment, landmark'}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0B3D20]/18 text-[14px] text-[#1E2A20] placeholder:text-[#9A8F83] focus:outline-none focus:border-[#0B3D20]"
-                    />
-                  </div>
-                )}
-
-                <div>
-                  <label htmlFor="order-note" className="block text-[12.5px] font-medium text-[#3F352B] mb-1">
-                    Kitchen Note (optional)
-                  </label>
-                  <textarea
-                    id="order-note"
-                    rows={2}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="Oat milk preference, less sugar, extra napkins..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0B3D20]/18 text-[14px] text-[#1E2A20] placeholder:text-[#9A8F83] focus:outline-none focus:border-[#0B3D20] resize-none"
-                  />
-                </div>
+              {/* Simple Guest Name */}
+              <div className="rounded-2xl bg-[#F4E9D6]/75 border border-[#0B3D20]/12 p-4">
+                <label
+                  htmlFor="order-name"
+                  className="block text-[12px] font-semibold tracking-[0.08em] uppercase text-[#4D6A54] mb-1.5"
+                >
+                  Your Name (optional)
+                </label>
+                <input
+                  id="order-name"
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="e.g. Rohan"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0B3D20]/16 text-[14px] text-[#1E2A20] placeholder:text-[#9A8F83] focus:outline-none focus:border-[#0B3D20] focus:ring-2 focus:ring-[#0B3D20]/10 transition-all"
+                />
               </div>
             </>
           )}
+
+          {/* Subtle Location Reminder */}
+          <div className="flex items-center justify-center gap-1.5 text-[12px] text-[#645A4F] pt-1 text-center">
+            <MapPin className="w-3.5 h-3.5 text-[#0B3D20] shrink-0" />
+            <span>Dahisar East, Mumbai · Open Daily 3:00 PM – 12:00 AM</span>
+          </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="px-6 py-5 border-t border-[#0B3D20]/12 bg-[#F4E9D6] space-y-3">
+        {/* Sticky Botanical Receipt Footer */}
+        <div className="px-4 py-4 sm:px-7 sm:py-5 border-t border-[#0B3D20]/15 bg-[#F4E9D6] shadow-[0_-10px_28px_rgba(32,24,14,0.08)] space-y-3 shrink-0">
           {items.length > 0 && (
-            <div className="space-y-1.5 text-[14px] text-[#3F352B]">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span className="tabular-nums">{formatPrice(subtotal)}</span>
-              </div>
-              {orderMode === 'Local Delivery' && (
-                <div className="flex justify-between text-[13px] text-[#5B5044]">
-                  <span>Delivery {subtotal >= 600 ? '(Free over ₹600)' : ''}</span>
-                  <span className="tabular-nums">{deliveryFee === 0 ? 'Free' : formatPrice(deliveryFee)}</span>
-                </div>
-              )}
-              <div className="flex justify-between pt-2 border-t border-[#0B3D20]/12 font-semibold text-[#0B3D20] text-[16px]">
-                <span>Estimated Total</span>
-                <span className="font-serif text-[22px] tabular-nums">{formatPrice(total)}</span>
-              </div>
+            <div className="flex items-baseline justify-between text-[#0B3D20]">
+              <span className="font-semibold text-[15px]">Estimated Total</span>
+              <span className="font-serif text-[26px] sm:text-[28px] font-bold tabular-nums leading-none">
+                {formatPrice(total)}
+              </span>
             </div>
           )}
 
@@ -296,22 +326,11 @@ export function OrderDrawer({
             href={buildWhatsAppUrl(orderSummaryText)}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0B3D20] hover:bg-[#11512C] text-[#FBF6EC] text-[15px] font-medium transition-colors shadow-sm"
+            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0B3D20] hover:bg-[#11512C] active:scale-[0.98] text-[#FBF6EC] text-[14.5px] sm:text-[15px] font-semibold transition-all shadow-[0_8px_22px_rgba(11,61,32,0.28)]"
           >
             <WhatsAppIcon className="w-5 h-5" />
             <span>{items.length > 0 ? 'Send Order on WhatsApp' : 'Message Us on WhatsApp'}</span>
           </a>
-
-          {items.length > 0 && (
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-[#0B3D20]/30 text-[#0B3D20] hover:bg-[#0B3D20]/8 text-[13.5px] font-medium transition-colors"
-            >
-              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? 'Order summary copied' : 'Copy Order Summary'}</span>
-            </button>
-          )}
         </div>
       </aside>
     </div>

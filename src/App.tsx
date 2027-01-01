@@ -4,12 +4,11 @@ import {
   COMBO_OFFERS,
   ComboOffer,
   CustomerReview,
-  DietaryTag,
   INITIAL_REVIEWS,
   MENU_ITEMS,
   MenuCategoryId,
-  Reservation,
 } from './data/cafeData';
+import { WelcomeSplash } from './components/WelcomeSplash';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { StorySection } from './components/StorySection';
@@ -19,19 +18,15 @@ import { ReviewsSection } from './components/ReviewsSection';
 import { MenuSection } from './components/MenuSection';
 import { ContactFooter } from './components/ContactFooter';
 import { OrderDrawer } from './components/OrderDrawer';
-import { BookingModal } from './components/BookingModal';
 
 const CART_STORAGE_KEY = 'roots-and-love-cart-v1';
-const BOOKINGS_STORAGE_KEY = 'roots-and-love-bookings-v1';
 const REVIEWS_STORAGE_KEY = 'roots-and-love-reviews-v1';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<MenuCategoryId>('burgers-pizza');
-  const [dietaryFilter, setDietaryFilter] = useState<'all' | DietaryTag>('all');
+  const [activeCategory, setActiveCategory] = useState<MenuCategoryId>('fries');
   const [orderOpen, setOrderOpen] = useState(false);
-  const [bookingOpen, setBookingOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -41,15 +36,6 @@ export default function App() {
       return saved ? (JSON.parse(saved) as Record<string, number>) : {};
     } catch {
       return {};
-    }
-  });
-
-  const [reservations, setReservations] = useState<Reservation[]>(() => {
-    try {
-      const saved = window.localStorage.getItem(BOOKINGS_STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as Reservation[]) : [];
-    } catch {
-      return [];
     }
   });
 
@@ -69,14 +55,6 @@ export default function App() {
       // Ignore storage quota issues
     }
   }, [cart]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(reservations));
-    } catch {
-      // Ignore storage quota issues
-    }
-  }, [reservations]);
 
   useEffect(() => {
     try {
@@ -139,7 +117,6 @@ export default function App() {
 
   const handleSelectMenuCategory = (cat: MenuCategoryId) => {
     setActiveCategory(cat);
-    setDietaryFilter('all');
     setMenuOpen(true);
   };
 
@@ -178,20 +155,14 @@ export default function App() {
     });
   };
 
-  const handleConfirmReservation = (reservation: Reservation) => {
-    setReservations((prev) => [reservation, ...prev]);
-  };
-
-  const handleCancelReservation = (id: string) => {
-    setReservations((prev) => prev.filter((r) => r.id !== id));
-  };
-
   const handleAddReview = (review: CustomerReview) => {
     setReviews((prev) => [review, ...prev]);
   };
 
   return (
     <div className="min-h-screen bg-[#FBF6EC] text-[#1E2A20]">
+      <WelcomeSplash />
+
       <Navbar
         activeSection={activeSection}
         cartCount={cartCount}
@@ -200,18 +171,16 @@ export default function App() {
         onOpenMenu={handleOpenMenu}
         onSelectMenuCategory={handleSelectMenuCategory}
         onOpenOrder={() => setOrderOpen(true)}
-        onOpenBooking={() => setBookingOpen(true)}
       />
 
       <main>
         <Hero
-          cartCount={cartCount}
           onExploreMenu={handleOpenMenu}
           onOrderWhatsApp={() => setOrderOpen(true)}
           onScrollDown={() => scrollToSection('story')}
         />
 
-        <StorySection onBookTable={() => setBookingOpen(true)} />
+        <StorySection onExploreMenu={handleOpenMenu} />
 
         <CombosBanner combos={COMBO_OFFERS} onAddCombo={handleAddCombo} />
 
@@ -219,22 +188,15 @@ export default function App() {
 
         <ReviewsSection reviews={reviews} onAddReview={handleAddReview} />
 
-        <ContactFooter
-          reservations={reservations}
-          onOpenBooking={() => setBookingOpen(true)}
-          onCancelReservation={handleCancelReservation}
-          onNavigate={scrollToSection}
-        />
+        <ContactFooter onNavigate={scrollToSection} />
       </main>
 
       <MenuSection
         open={menuOpen}
         activeCategory={activeCategory}
-        dietaryFilter={dietaryFilter}
         cart={cart}
         onClose={() => setMenuOpen(false)}
         onCategoryChange={setActiveCategory}
-        onDietaryChange={setDietaryFilter}
         onAddItem={handleAddItem}
         onDecrementItem={handleDecrementItem}
         onOpenOrder={() => setOrderOpen(true)}
@@ -248,12 +210,6 @@ export default function App() {
         onDecrementItem={handleDecrementItem}
         onClearCart={() => setCart({})}
         onBrowseMenu={handleOpenMenu}
-      />
-
-      <BookingModal
-        open={bookingOpen}
-        onClose={() => setBookingOpen(false)}
-        onConfirmReservation={handleConfirmReservation}
       />
 
       {/* Smooth Toast Feedback when items or combos are added */}

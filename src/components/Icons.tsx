@@ -16,14 +16,6 @@ export function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) 
   );
 }
 
-export function WhatsAppSolidIcon({ className = 'w-8 h-8' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M16.01 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.26.59 4.46 1.71 6.4L3 29l6.77-1.78a12.74 12.74 0 0 0 6.24 1.62h.01c7.06 0 12.8-5.73 12.8-12.8 0-3.42-1.33-6.64-3.75-9.05A12.7 12.7 0 0 0 16.01 3.2zm0 23.43h-.01a10.6 10.6 0 0 1-5.41-1.48l-.39-.23-4.02 1.05 1.07-3.92-.25-.4a10.6 10.6 0 0 1-1.63-5.65c0-5.86 4.77-10.63 10.64-10.63 2.84 0 5.51 1.11 7.51 3.12a10.56 10.56 0 0 1 3.11 7.52c0 5.86-4.77 10.62-10.62 10.62zm5.83-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55-.18-.01-.4-.01-.61-.01-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.35.52 1.82.67.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.75.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z" />
-    </svg>
-  );
-}
-
 export function ClocheIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
     <svg
@@ -78,20 +70,59 @@ export function LoopingHeartFlourish({ className = 'w-14 h-9' }: { className?: s
   );
 }
 
-export function CurvedArrowSvg({ className = 'w-7 h-10' }: { className?: string }) {
+export function BotanicalCorner({ className = 'w-14 h-14' }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 36 48"
+      viewBox="0 0 64 64"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.1"
+      strokeWidth="1.25"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
       aria-hidden="true"
     >
-      <path d="M16 4C6 16 7 31 25 41" />
-      <path d="M20 33l6 9-10 1" />
+      {/* Delicate corner stem */}
+      <path d="M6 54C6 28 24 8 54 6" opacity="0.65" />
+      <path d="M11 42C12 24 26 12 44 10" opacity="0.4" />
+      {/* Tiny corner flower petals */}
+      <circle cx="15" cy="15" r="2.2" fill="currentColor" stroke="none" opacity="0.7" />
+      <path d="M15 9.5C16.6 11.2 16.6 13 15 14C13.4 13 13.4 11.2 15 9.5Z" fill="currentColor" stroke="none" opacity="0.42" />
+      <path d="M20.5 15C18.8 16.6 17 16.6 16 15C17 13.4 18.8 13.4 20.5 15Z" fill="currentColor" stroke="none" opacity="0.42" />
+      <path d="M15 20.5C13.4 18.8 13.4 17 15 16C16.6 17 16.6 18.8 15 20.5Z" fill="currentColor" stroke="none" opacity="0.42" />
+      <path d="M9.5 15C11.2 13.4 13 13.4 14 15C13 16.6 11.2 16.6 9.5 15Z" fill="currentColor" stroke="none" opacity="0.42" />
+      {/* Small side botanical leaves */}
+      <path d="M26 10C30 4 36 4 38 9C33 11 29 11 26 10Z" opacity="0.6" />
+      <path d="M10 28C4 32 4 38 9 40C11 35 11 31 10 28Z" opacity="0.6" />
+      <circle cx="48" cy="7" r="1.4" fill="currentColor" stroke="none" opacity="0.55" />
+      <circle cx="7" cy="49" r="1.4" fill="currentColor" stroke="none" opacity="0.55" />
     </svg>
   );
 }
+
+export function FloralSprig({ className = 'w-7 h-5' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 36 22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M3 16C10 13 16 11 23 11" opacity="0.7" />
+      <path d="M9 13.5C8 9 11 6 14 8.5C13 11 11 12.5 9 13.5Z" opacity="0.65" />
+      <path d="M13 12.5C14 16 17.5 18 19.5 15C17.5 13 15.5 12.5 13 12.5Z" opacity="0.55" />
+      {/* Tiny 5-petal blossom */}
+      <circle cx="27" cy="11" r="1.7" fill="currentColor" stroke="none" opacity="0.85" />
+      <circle cx="27" cy="6.6" r="2.1" fill="currentColor" stroke="none" opacity="0.32" />
+      <circle cx="31.2" cy="9.6" r="2.1" fill="currentColor" stroke="none" opacity="0.32" />
+      <circle cx="29.6" cy="14.4" r="2.1" fill="currentColor" stroke="none" opacity="0.32" />
+      <circle cx="24.4" cy="14.4" r="2.1" fill="currentColor" stroke="none" opacity="0.32" />
+      <circle cx="22.8" cy="9.6" r="2.1" fill="currentColor" stroke="none" opacity="0.32" />
+    </svg>
+  );
+}
+
