@@ -1,3 +1,12 @@
+import heroCleanImg from '../assets/images/hero_cafe_clean_1798780855365.jpg';
+import storyInteriorImg from '../assets/images/story_cafe_interior_1798780853494.jpg';
+import burgerImg from '../assets/images/gallery_burger_1798784827059.jpg';
+import pizzaImg from '../assets/images/gallery_pizza_1798784826085.jpg';
+import maggiImg from '../assets/images/gallery_maggi_1798784827571.jpg';
+import milkshakeImg from '../assets/images/gallery_milkshake_1798784827682.jpg';
+import wrapsImg from '../assets/images/gallery_wraps_1798784828297.jpg';
+import momosImg from '../assets/images/gallery_momos_1798784827466.jpg';
+
 export type MenuCategoryId =
   | 'fries'
   | 'veg-nachos'
@@ -78,14 +87,14 @@ export const ASSETS = {
   emblemMark: '/assets/logo/roots-love-emblem-mark.png',
   coffeeBuddy: '/assets/illustrations/coffee-buddy.png',
   mocktailHost: '/assets/illustrations/mocktail-host.png',
-  heroClean: '/src/assets/images/hero_cafe_clean_1798780855365.jpg',
-  storyInterior: '/src/assets/images/story_cafe_interior_1798780853494.jpg',
-  burger: '/src/assets/images/gallery_burger_1798784827059.jpg',
-  pizza: '/src/assets/images/gallery_pizza_1798784826085.jpg',
-  maggi: '/src/assets/images/gallery_maggi_1798784827571.jpg',
-  milkshake: '/src/assets/images/gallery_milkshake_1798784827682.jpg',
-  wraps: '/src/assets/images/gallery_wraps_1798784828297.jpg',
-  momos: '/src/assets/images/gallery_momos_1798784827466.jpg',
+  heroClean: heroCleanImg,
+  storyInterior: storyInteriorImg,
+  burger: burgerImg,
+  pizza: pizzaImg,
+  maggi: maggiImg,
+  milkshake: milkshakeImg,
+  wraps: wrapsImg,
+  momos: momosImg,
 };
 
 export const CAFE_INFO = {
