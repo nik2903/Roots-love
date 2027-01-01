@@ -197,15 +197,14 @@ export function MenuSection({
   return (
     <div
       id="menu"
-      ref={scrollContainerRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Roots & Love Café Menu"
-      className="fixed inset-0 z-50 bg-[#EFE3CB] overflow-y-auto animate-menu-open"
+      aria-label="Roots & Love — Love Menu"
+      className="fixed inset-0 h-[100dvh] z-50 flex flex-col overflow-hidden bg-[#EFE3CB] animate-menu-open"
     >
       {/* Subtle botanical paper glow */}
       <div
-        className="pointer-events-none fixed inset-0"
+        className="pointer-events-none absolute inset-0"
         aria-hidden="true"
         style={{
           background:
@@ -213,8 +212,8 @@ export function MenuSection({
         }}
       />
 
-      {/* Lush Fixed Botanical Flower & Emblem Watermarks in Menu Outer Background */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+      {/* Lush Botanical Flower & Emblem Watermarks in Menu Outer Background */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <BotanicalCorner className="absolute -top-3 -left-3 w-40 h-40 sm:w-56 sm:h-56 text-[#0B3D20]/14" />
         <BotanicalCorner className="absolute -top-3 -right-3 w-40 h-40 sm:w-56 sm:h-56 scale-x-[-1] text-[#0B3D20]/14" />
         <BotanicalCorner className="absolute -bottom-3 -left-3 w-40 h-40 sm:w-56 sm:h-56 scale-y-[-1] text-[#0B3D20]/14" />
@@ -233,21 +232,20 @@ export function MenuSection({
         />
       </div>
 
-      {/* Sticky Top Menu Header */}
-      <div className="sticky top-0 z-30 bg-[#FBF6EC]/96 backdrop-blur-md border-b border-[#0B3D20]/15 shadow-sm">
-        <div className="max-w-[1180px] mx-auto px-3.5 sm:px-8 h-[64px] sm:h-[72px] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      {/* Pinned Top Menu Header (outside scroll container so it never jitters on mobile) */}
+      <header className="relative z-30 shrink-0 bg-[#FBF6EC]/96 backdrop-blur-md border-b border-[#0B3D20]/15 shadow-sm">
+        <div className="max-w-[1180px] mx-auto px-3.5 sm:px-8 h-[60px] sm:h-[72px] flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={onClose}
               aria-label="Back to Home"
-              className="group inline-flex items-center gap-2 pl-1.5 pr-3.5 sm:pr-4.5 py-1.5 rounded-full bg-[#EFE3CB] hover:bg-[#0B3D20] border border-[#0B3D20]/18 hover:border-[#0B3D20] text-[#0B3D20] hover:text-[#FBF6EC] shadow-[0_3px_12px_rgba(11,61,32,0.08)] hover:shadow-[0_6px_18px_rgba(11,61,32,0.22)] active:scale-[0.96] text-[13.5px] font-semibold transition-all duration-200 whitespace-nowrap shrink-0 min-h-[42px]"
+              className="group inline-flex items-center gap-1.5 sm:gap-2 pl-1.5 pr-3 sm:pr-4.5 py-1.5 rounded-full bg-[#EFE3CB] hover:bg-[#0B3D20] border border-[#0B3D20]/18 hover:border-[#0B3D20] text-[#0B3D20] hover:text-[#FBF6EC] shadow-[0_3px_12px_rgba(11,61,32,0.08)] hover:shadow-[0_6px_18px_rgba(11,61,32,0.22)] active:scale-[0.96] text-[13px] sm:text-[13.5px] font-semibold transition-all duration-200 whitespace-nowrap shrink-0 min-h-[38px] sm:min-h-[42px]"
             >
-              <span className="w-7 h-7 rounded-full bg-[#FBF6EC] group-hover:bg-[#FBF6EC]/18 text-[#0B3D20] group-hover:text-[#FBF6EC] flex items-center justify-center transition-all duration-200 group-hover:-translate-x-0.5 shadow-2xs shrink-0">
+              <span className="w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-full bg-[#FBF6EC] group-hover:bg-[#FBF6EC]/18 text-[#0B3D20] group-hover:text-[#FBF6EC] flex items-center justify-center transition-all duration-200 group-hover:-translate-x-0.5 shadow-2xs shrink-0">
                 <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.2} />
               </span>
               <Home className="w-3.5 h-3.5 opacity-80 sm:hidden" strokeWidth={2} />
-              <span className="sm:hidden">Home</span>
               <span className="hidden sm:inline tracking-[0.01em]">Back to Home</span>
             </button>
             <img
@@ -257,8 +255,8 @@ export function MenuSection({
               decoding="async"
               draggable={false}
             />
-            <span className="hidden sm:inline font-serif text-[23px] sm:text-[26px] font-semibold text-[#0B3D20] truncate">
-              Café Menu
+            <span className="font-serif text-[21px] sm:text-[26px] font-semibold text-[#0B3D20] truncate">
+              Love Menu
             </span>
           </div>
 
@@ -266,27 +264,37 @@ export function MenuSection({
             <button
               type="button"
               onClick={onOpenOrder}
-              className="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2.5 rounded-full bg-[#0B3D20] hover:bg-[#11512C] active:scale-[0.97] text-[#FBF6EC] text-[13.5px] font-medium transition-all whitespace-nowrap min-h-[40px]"
+              aria-label={totalBagCount > 0 ? `Open order bag (${totalBagCount} items)` : 'Open order bag'}
+              className="relative inline-flex items-center justify-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0B3D20] hover:bg-[#11512C] active:scale-[0.97] text-[#FBF6EC] text-[13.5px] font-medium transition-all whitespace-nowrap min-h-[38px] sm:min-h-[40px]"
             >
-              <ShoppingBag className="w-4 h-4" />
-              <span className="tabular-nums">
+              <ShoppingBag className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline tabular-nums">
                 {totalBagCount > 0 ? `Bag (${totalBagCount})` : 'Order Bag'}
               </span>
+              {totalBagCount > 0 && (
+                <span className="sm:hidden text-[12.5px] font-semibold tabular-nums">
+                  {totalBagCount}
+                </span>
+              )}
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close menu"
-              className="w-10 h-10 rounded-full border border-[#0B3D20]/25 text-[#0B3D20] hover:bg-[#0B3D20]/10 active:scale-[0.95] flex items-center justify-center transition-all shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#0B3D20]/25 text-[#0B3D20] hover:bg-[#0B3D20]/10 active:scale-[0.95] flex items-center justify-center transition-all shrink-0"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Main Single-Page Menu Book Stage */}
-      <div className="relative z-10 max-w-[1040px] mx-auto px-3.5 sm:px-8 pt-6 sm:pt-10 pb-28 sm:pb-16">
+      {/* Independent Scrollable Single-Page Menu Book Stage */}
+      <div
+        ref={scrollContainerRef}
+        className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain"
+      >
+        <div className="max-w-[1040px] mx-auto px-3.5 sm:px-8 pt-5 sm:pt-10 pb-8 sm:pb-16">
         {/* Compact Search & Horizontal Category Index */}
         <div className="max-w-[820px] mx-auto space-y-4">
           <div className="relative max-w-[460px] mx-auto">
@@ -296,7 +304,7 @@ export function MenuSection({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search fries, pizza, burger, mocktails, coffee..."
-              aria-label="Search café menu"
+              aria-label="Search Love Menu"
               className="w-full pl-11 pr-10 py-2.5 rounded-full bg-[#FBF6EC] border border-[#0B3D20]/20 text-[14px] text-[#1E2A20] placeholder:text-[#7E7367] shadow-xs focus:outline-none focus:border-[#0B3D20] focus:ring-2 focus:ring-[#0B3D20]/10 transition-all"
             />
             {searchQuery && (
@@ -964,22 +972,34 @@ export function MenuSection({
             </button>
           )}
         </div>
+        </div>
       </div>
 
-      {/* Sticky Bottom Bag Summary Bar inside Menu on Mobile */}
+      {/* Docked Mobile Bottom Order Bag Bar (flex sibling outside scroll container — never floats or jumps) */}
       {totalBagCount > 0 && (
-        <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 p-3 bg-gradient-to-t from-[#EFE3CB] via-[#EFE3CB]/95 to-transparent pointer-events-none">
+        <div className="sm:hidden relative z-30 shrink-0 px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#FBF6EC]/98 backdrop-blur-md border-t border-[#0B3D20]/15 shadow-[0_-10px_28px_rgba(11,61,32,0.12)]">
           <button
             type="button"
             onClick={onOpenOrder}
-            className="pointer-events-auto w-full flex items-center justify-between px-5 py-3.5 rounded-full bg-[#0B3D20] text-[#FBF6EC] shadow-[0_12px_28px_rgba(11,61,32,0.42)] active:scale-[0.98] transition-transform"
+            className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#0B3D20] active:bg-[#11512C] active:scale-[0.98] text-[#FBF6EC] shadow-[0_8px_22px_rgba(11,61,32,0.28)] transition-all"
           >
-            <span className="inline-flex items-center gap-2 text-[14px] font-medium tabular-nums">
-              <ShoppingBag className="w-4 h-4" />
-              {totalBagCount} {totalBagCount === 1 ? 'item' : 'items'} added
+            <span className="inline-flex items-center gap-2.5 min-w-0">
+              <span className="w-7 h-7 rounded-full bg-[#E8C587] text-[#072B16] text-[12.5px] font-bold flex items-center justify-center tabular-nums shrink-0">
+                {totalBagCount}
+              </span>
+              <span className="flex flex-col items-start leading-tight text-left min-w-0">
+                <span className="text-[11px] uppercase tracking-[0.12em] text-[#E8C587] font-semibold">
+                  {totalBagCount === 1 ? '1 Item Added' : `${totalBagCount} Items Added`}
+                </span>
+                <span className="font-serif text-[17px] font-semibold text-[#FBF6EC] tabular-nums">
+                  {formatPrice(totalBagPrice)}
+                </span>
+              </span>
             </span>
-            <span className="font-serif text-[19px] font-semibold tabular-nums">
-              {formatPrice(totalBagPrice)} · View Bag →
+
+            <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#FBF6EC] bg-[#F4E9D6]/14 border border-[#F4E9D6]/25 px-3.5 py-1.5 rounded-full whitespace-nowrap shrink-0">
+              <span>Order Bag</span>
+              <ChevronRight className="w-4 h-4" strokeWidth={2.2} />
             </span>
           </button>
         </div>

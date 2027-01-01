@@ -314,7 +314,7 @@ export function Navbar({
             {[
               { id: 'home', label: 'Home', Icon: Home },
               { id: 'story', label: 'Our Story', Icon: Sprout },
-              { id: 'menu', label: 'Café Menu', Icon: UtensilsCrossed },
+              { id: 'menu', label: 'Love Menu', Icon: UtensilsCrossed },
               { id: 'gallery', label: 'Bestsellers Gallery', Icon: ImageIcon },
               { id: 'reviews', label: 'Guest Reviews', Icon: Star },
               { id: 'contact', label: 'Contact & Location', Icon: Mail },

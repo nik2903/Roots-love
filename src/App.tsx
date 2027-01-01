@@ -217,7 +217,9 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 sm:bottom-6 left-1/2 z-[70] animate-toast-up max-w-[92vw]"
+          className={`fixed bottom-6 left-1/2 z-[70] animate-toast-up max-w-[92vw] ${
+            menuOpen ? 'hidden sm:block' : ''
+          }`}
         >
           <button
             type="button"
