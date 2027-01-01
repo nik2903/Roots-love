@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-forest: #0B3D20;
+  --color-forest-deep: #072B16;
+  --color-forest-hover: #11512C;
+  --color-sage: #4D6A54;
+  --color-cream: #FBF6EC;
+  --color-parchment: #F4E9D6;
+  --color-sand: #E8D7BC;
+  --color-espresso: #2A1F18;
+  --color-gold: #C79247;
+  --color-whatsapp: #25D366;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--color-cream);
+    color: var(--color-espresso);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}
+
+.hero-frosted-strip {
+  background: linear-gradient(
+    90deg,
+    rgba(246, 236, 217, 0.86) 0%,
+    rgba(232, 212, 182, 0.8) 50%,
+    rgba(220, 194, 158, 0.78) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.navbar-parchment {
+  background: linear-gradient(
+    180deg,
+    rgba(247, 238, 220, 0.96) 0%,
+    rgba(241, 228, 205, 0.94) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth compositor-only animations */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes menuOpen {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes drawerSlideLeft {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes toastUp {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-hero-1 {
+  animation: heroRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-hero-2 {
+  animation: heroRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+.animate-hero-3 {
+  animation: heroRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+.animate-hero-4 {
+  animation: heroRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
+}
+.animate-hero-5 {
+  animation: heroRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-menu-open {
+  animation: menuOpen 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-drawer-slide {
+  animation: drawerSlideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-modal-pop {
+  animation: modalPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-toast-up {
+  animation: toastUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-dropdown {
+  animation: dropdownReveal 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-float-gentle {
+  animation: floatGentle 3.8s ease-in-out infinite;
+}
+.animate-float-gentle:hover {
+  animation-play-state: paused;
+}
+
+/* Scroll reveal helper */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-base {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

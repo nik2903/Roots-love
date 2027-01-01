@@ -1,0 +1,6 @@
+{
+  "name": "Roots & Love Café",
+  "description": "Where Hospitality & Taste Perfectly Align — artisan coffee, botanical teas, freshly baked pastries, all-day brunch, table reservations, and WhatsApp ordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
